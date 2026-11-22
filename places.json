@@ -1,0 +1,26 @@
+{
+  "places": [
+    {
+      "id": 1,
+      "name": "Place holder",
+      "rating": 9.8,
+      "short": "short info",
+      "description": "Long info",
+      "address": "addres",
+      "hours": "hours of work",
+      "price": "enterence price",
+      "url": "site of organization"
+    },
+    {
+      "id": 2,
+      "name": "Place holder2",
+      "rating": 8.8,
+      "short": "short info",
+      "description": "Long info",
+      "address": "addres",
+      "hours": "hours of work",
+      "price": "enterence price",
+      "url": "site of organization"
+    }
+  ]
+}
