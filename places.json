@@ -9,7 +9,8 @@
       "address": "addres",
       "hours": "hours of work",
       "price": "enterence price",
-      "url": "site of organization"
+      "url": "site of organization",
+      "photo": "https://picsum.photos/seed/place1/800/600"
     },
     {
       "id": 2,
@@ -20,7 +21,8 @@
       "address": "addres",
       "hours": "hours of work",
       "price": "enterence price",
-      "url": "site of organization"
+      "url": "site of organization",
+      "photo": "https://picsum.photos/seed/place2/800/600"
     }
   ]
 }

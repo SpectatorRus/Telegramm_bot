@@ -24,6 +24,8 @@ from data import get_top, get_by_id
 
 import logging
 
+logger = logging.getLogger(__name__)
+
 
 BTN_TOP10 = "Топ 10 мест"
 BTN_RANDOM = "Случайное место из топа"
@@ -53,7 +55,6 @@ def info_keyboard() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(buttons)
 
 
-
 def render_top_text() -> str:
     places = get_top(10)
     lines = [
@@ -79,8 +80,43 @@ def render_place(place: dict) -> tuple[str, InlineKeyboardMarkup]:
     return text, keyboard
 
 
+# ---------- Утилиты для фото ----------
+
+async def cleanup_photo(context: ContextTypes.DEFAULT_TYPE, chat_id: int) -> None:
+    """Удаляет ранее показанное фото (если оно было)."""
+    msg_id = context.user_data.pop("last_photo_msg_id", None)
+    if msg_id is None:
+        return
+    try:
+        await context.bot.delete_message(chat_id=chat_id, message_id=msg_id)
+    except Exception as e:
+        logger.debug("Не удалось удалить фото %s: %s", msg_id, e)
+
+
+async def cleanup_top10(context: ContextTypes.DEFAULT_TYPE, chat_id: int) -> None:
+    """Удаляет предыдущее сообщение топ-10, чтобы не плодить копии."""
+    msg_id = context.user_data.pop("top10_msg_id", None)
+    if msg_id is None:
+        return
+    try:
+        await context.bot.delete_message(chat_id=chat_id, message_id=msg_id)
+    except Exception as e:
+        logger.debug("Не удалось удалить топ-10 %s: %s", msg_id, e)
+
+
+# ---------- Хендлеры меню ----------
+
 async def show_top10(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text(render_top_text(), parse_mode="HTML", reply_markup=info_keyboard())
+    chat_id = update.effective_chat.id
+    await cleanup_photo(context, chat_id)
+    await cleanup_top10(context, chat_id)
+
+    msg = await update.message.reply_text(
+        render_top_text(),
+        parse_mode="HTML",
+        reply_markup=info_keyboard(),
+    )
+    context.user_data["top10_msg_id"] = msg.message_id
 
 
 async def show_random(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -122,6 +158,8 @@ async def safe_edit(query, text: str, reply_markup=None, parse_mode=None):
             raise
 
 
+# ---------- Обработка нажатий на места ----------
+
 async def on_place_click(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
@@ -138,16 +176,52 @@ async def on_place_click(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
 
     text, keyboard = render_place(place)
+    photo = place.get("photo")
+
+    # Сносим предыдущее фото, если было
+    await cleanup_photo(context, query.message.chat_id)
+
+    # Пробуем отправить фото с подписью. При любой ошибке — фолбэк на текст.
+    if photo:
+        try:
+            msg = await context.bot.send_photo(
+                chat_id=query.message.chat_id,
+                photo=photo,
+                caption=text,
+                reply_markup=keyboard,
+                parse_mode="HTML",
+            )
+            context.user_data["last_photo_msg_id"] = msg.message_id
+            return
+        except Exception as e:
+            logger.warning("Не удалось отправить фото для места %s: %s", place_id, e)
+
     await safe_edit(query, text, reply_markup=keyboard, parse_mode="HTML")
 
 
 async def on_back_to_info(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
+
+    msg = query.message
+    if msg is None:
+        return
+
+    # Если это сообщение с фото — просто удаляем его; топ-10 остался нетронутым.
+    if getattr(msg, "photo", None):
+        try:
+            await msg.delete()
+        except Exception as e:
+            logger.warning("Не удалось удалить фото при возврате: %s", e)
+        context.user_data.pop("last_photo_msg_id", None)
+        return
+
+    # Иначе — это текстовое сообщение (фолбэк без фото), возвращаем в него топ-10.
     await safe_edit(
         query,
-        "Выберите место, чтобы узнать подробнее:",
+        render_top_text(),
         reply_markup=info_keyboard(),
+        parse_mode="HTML",
     )
 
 
@@ -171,16 +245,25 @@ async def handle_menu(update: Update, context: ContextTypes.DEFAULT_TYPE):
             reply_markup=main_menu_keyboard(),
         )
 
+
 async def on_show_menu(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
-    await query.message.reply_text(
-        "Главное меню:",
+
+    chat_id = query.message.chat_id
+
+    # Чистим возможное фото и текущее сообщение с кнопкой
+    await cleanup_photo(context, chat_id)
+    try:
+        await query.delete_message()
+    except Exception as e:
+        logger.debug("Не удалось удалить сообщение: %s", e)
+
+    await context.bot.send_message(
+        chat_id=chat_id,
+        text="Главное меню:",
         reply_markup=main_menu_keyboard(),
     )
-    await query.delete_message()
-
-logger = logging.getLogger(__name__)
 
 
 async def error_handler(update: object, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -192,7 +275,8 @@ async def error_handler(update: object, context: ContextTypes.DEFAULT_TYPE) -> N
                 "Что-то пошло не так, попробуйте ещё раз."
             )
         except Exception:
-            pass  # нечего показать пользователю — уже не помочь
+            pass
+
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     await update.message.reply_text(
@@ -206,9 +290,9 @@ load_dotenv()
 
 def main():
     logging.basicConfig(
-    format="%(asctime)s %(name)s %(levelname)s %(message)s",
-    level=logging.INFO,
-    )   
+        format="%(asctime)s %(name)s %(levelname)s %(message)s",
+        level=logging.INFO,
+    )
     bot_token = os.getenv("BOT_TOKEN")
     if not bot_token:
         raise SystemExit("Не задан BOT_TOKEN")
@@ -217,6 +301,7 @@ def main():
         get_top(1)  # форсируем чтение и парсинг places.json
     except Exception as e:
         raise SystemExit(f"places.json не читается: {e}") from e
+
     app = Application.builder().token(bot_token).build()
 
     app.add_handler(CommandHandler("start", start))
