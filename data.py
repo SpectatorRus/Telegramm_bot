@@ -26,3 +26,14 @@ def get_top(n: int = 10) -> list[dict]:
 
 def get_by_id(place_id: int) -> dict | None:
     return next((p for p in load_places() if p["id"] == place_id), None)
+
+
+def get_categories() -> list[str]:
+    """Уникальные категории из places.json, отсортированные по алфавиту."""
+    cats = {p.get("category") for p in load_places()}
+    cats.discard(None)
+    return sorted(cats)
+
+
+def get_by_category(category: str) -> list[dict]:
+    return [p for p in load_places() if p.get("category") == category]

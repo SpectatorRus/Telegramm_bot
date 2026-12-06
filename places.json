@@ -2,27 +2,68 @@
   "places": [
     {
       "id": 1,
-      "name": "Place holder",
+      "name": "Государственный Эрмитаж",
+      "category": "Музей",
       "rating": 9.8,
-      "short": "short info",
-      "description": "Long info",
-      "address": "addres",
-      "hours": "hours of work",
-      "price": "enterence price",
-      "url": "site of organization",
-      "photo": "https://picsum.photos/seed/place1/800/600"
+      "short": "Один из крупнейших художественных музеев мира",
+      "description": "Коллекция западноевропейского искусства, античности и археологии. Более 3 млн экспонатов.",
+      "address": "Дворцовая наб., 34",
+      "hours": "вт–вс 10:30–18:00",
+      "price": "500 ₽",
+      "url": "https://www.hermitagemuseum.org",
+      "photo": "https://picsum.photos/seed/hermitage/800/600"
     },
     {
       "id": 2,
-      "name": "Place holder2",
-      "rating": 8.8,
-      "short": "short info",
-      "description": "Long info",
-      "address": "addres",
-      "hours": "hours of work",
-      "price": "enterence price",
-      "url": "site of organization",
-      "photo": "https://picsum.photos/seed/place2/800/600"
+      "name": "Парк Горького",
+      "category": "Парк",
+      "rating": 9.3,
+      "short": "Центральный парк культуры и отдыха",
+      "description": "Прогулочные аллеи, прокат велосипедов, музеи, кафе и смотровая площадка.",
+      "address": "Крымский Вал, 9",
+      "hours": "круглосуточно",
+      "price": "вход бесплатный",
+      "url": "https://www.park-gorkogo.com",
+      "photo": "https://picsum.photos/seed/gorky/800/600"
+    },
+    {
+      "id": 3,
+      "name": "Кванториум",
+      "category": "Развлекательный центр",
+      "rating": 8.9,
+      "short": "Интерактивный научно-технический центр",
+      "description": "Экспозиции по робототехнике, VR-зоны, мастер-классы для детей и взрослых.",
+      "address": "ул. Ленина, 1",
+      "hours": "ежедневно 10:00–21:00",
+      "price": "от 400 ₽",
+      "url": "https://kvantorium.example.com",
+      "photo": "https://picsum.photos/seed/kvant/800/600"
+    },
+    {
+      "id": 4,
+      "name": "Русский музей",
+      "category": "Музей",
+      "rating": 9.1,
+      "short": "Крупнейшее собрание русского искусства",
+      "description": "Иконопись, живопись, скульптура и декоративно-прикладное искусство XII–XX веков.",
+      "address": "Инженерная ул., 4",
+      "hours": "чт–вт 10:00–18:00",
+      "price": "450 ₽",
+      "url": "https://rusmuseum.ru",
+      "photo": "https://picsum.photos/seed/russianmuseum/800/600"
+    },
+    {
+      "id": 5,
+      "name": "Космопарк",
+      "category": "Развлекательный центр",
+      "rating": 8.5,
+      "short": "Крытый парк развлечений с космической тематикой",
+      "description": "Аттракционы, планетарий, квесты и интерактивные станции о космосе.",
+      "address": "пр. Мира, 119",
+      "hours": "ежедневно 11:00–22:00",
+      "price": "от 600 ₽",
+      "url": "https://cosmopark.example.com",
+      "photo": "https://picsum.photos/seed/cosmopark/800/600"
     }
   ]
 }
